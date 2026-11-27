@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Patient dashboard | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section dashboard-section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Patient workspace</p>
+      <h1>Good to see you, {{ request.user.first_name|default:request.user.email }}.</h1>
+      <p>Everything about your care, prepared in one place.</p>
+    </div>
+
+    <div class="metric-grid">
+      <article class="glass-card metric-card gsap-reveal">
+        <span class="metric-label">Total appointments</span>
+        <strong>{{ appointment_count }}</strong>
+        <span class="metric-note">Lifetime bookings</span>
+      </article>
+      <article class="glass-card metric-card gsap-reveal">
+        <span class="metric-label">Unread notifications</span>
+        <strong>{{ unread_count }}</strong>
+        <a href="{% url 'notification_list' %}">Review updates</a>
+      </article>
+      <article class="glass-card metric-card gsap-reveal">
+        <span class="metric-label">Patient ID</span>
+        <strong>{{ profile.patient_id|default:"Pending" }}</strong>
+        <span class="metric-note">Secure identifier</span>
+      </article>
+      <article class="glass-card metric-card gsap-reveal">
+        <span class="metric-label">Blood group</span>
+        <strong>{{ profile.blood_group|default:"Not set" }}</strong>
+        <span class="metric-note">Emergency reference</span>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Schedule</p>
+            <h2>Upcoming appointments</h2>
+          </div>
+          <a class="text-link" href="{% url 'appointment_list' %}">View all</a>
+        </div>
+        <div class="list-stack">
+          {% for appointment in upcoming_appointments %}
+            <article class="list-item">
+              <div class="date-tile">
+                <strong>{{ appointment.slot.date|date:"d" }}</strong>
+                <span>{{ appointment.slot.date|date:"M" }}</span>
+              </div>
+              <div class="list-item-body">
+                <h3>{{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.email }}</h3>
+                <p>{{ appointment.doctor.specialization }} · {{ appointment.slot.start_time|time:"H:i" }}</p>
+              </div>
+              <span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span>
+              <a class="text-link" href="{% url 'appointment_detail' appointment.pk %}">Open</a>
+            </article>
+          {% empty %}
+            <p class="empty-state">No upcoming appointments. Your next consultation is one click away.</p>
+          {% endfor %}
+        </div>
+        <div class="panel-actions">
+          <a class="button button-primary" href="{% url 'appointment_book' %}">Book appointment</a>
+          <a class="button button-secondary" href="{% url 'doctor_list' %}">Search doctors</a>
+        </div>
+      </section>
+
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Activity</p>
+            <h2>Recent notifications</h2>
+          </div>
+          <a class="text-link" href="{% url 'notification_list' %}">All</a>
+        </div>
+        <div class="list-stack">
+          {% for notification in notifications %}
+            <article class="list-item list-item-compact">
+              <div class="list-item-body">
+                <h3>{{ notification.title }}</h3>
+                <p>{{ notification.created_at|date:"M d, Y H:i" }}</p>
+              </div>
+              {% if notification.is_read %}<span class="status-pill status-confirmed">Read</span>{% else %}<span class="status-pill status-requested">New</span>{% endif %}
+            </article>
+          {% empty %}
+            <p class="empty-state">You are all caught up.</p>
+          {% endfor %}
+        </div>
+        <div class="chart-frame">
+          <canvas data-chart="doughnut" data-label="Appointment mix" data-labels="Upcoming,Completed,Cancelled" data-values="{{ appointment_count }},0,0"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <div class="quick-grid">
+      <a class="glass-card quick-card gsap-reveal" href="{% url 'prescription_list' %}"><h3>Prescriptions</h3><p>Download active prescriptions.</p></a>
+      <a class="glass-card quick-card gsap-reveal" href="{% url 'invoice_list' %}"><h3>Invoices</h3><p>Review charges and receipts.</p></a>
+      <a class="glass-card quick-card gsap-reveal" href="{% url 'medical_records' %}"><h3>Records</h3><p>Access clinical documents.</p></a>
+      <a class="glass-card quick-card gsap-reveal" href="{% url 'ai_assistant' %}"><h3>Assistant</h3><p>Ask general care questions.</p></a>
+    </div>
+  </div>
+</section>
+{% endblock %}

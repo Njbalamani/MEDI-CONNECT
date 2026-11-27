@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Schedule | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Availability management</p>
+      <h1>Your weekly schedule</h1>
+      <p>Add recurring hours to generate bookable slots automatically.</p>
+    </div>
+    <div class="dashboard-grid dashboard-grid-sidebar">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head">
+          <div><p class="eyebrow">Recurring hours</p><h2>Active schedule</h2></div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Day</th><th>Start</th><th>End</th><th>Slot length</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for schedule in schedules %}
+                <tr>
+                  <td>{{ schedule.get_weekday_display }}</td>
+                  <td>{{ schedule.start_time|time:"H:i" }}</td>
+                  <td>{{ schedule.end_time|time:"H:i" }}</td>
+                  <td>{{ schedule.slot_duration_minutes }} min</td>
+                  <td>{% if schedule.is_active %}<span class="status-pill status-confirmed">Active</span>{% else %}<span class="status-pill status-cancelled">Inactive</span>{% endif %}</td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="5" class="empty-state">No schedule added yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <aside class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Add hours</p><h2>New schedule</h2></div></div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          {% for field in form %}
+            <div class="form-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="button button-primary button-full" type="submit">Save schedule</button>
+        </form>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

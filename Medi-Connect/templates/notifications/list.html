@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Notifications | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Activity feed</p>
+      <h1>Notifications</h1>
+      <p>{{ unread_count }} unread update{{ unread_count|pluralize }}</p>
+    </div>
+    <div class="dashboard-grid dashboard-grid-sidebar">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head">
+          <div><p class="eyebrow">Inbox</p><h2>Recent updates</h2></div>
+          {% if unread_count %}
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="mark_all">
+              <button class="button button-secondary" type="submit">Mark all read</button>
+            </form>
+          {% endif %}
+        </div>
+        <div class="list-stack">
+          {% for notification in notifications %}
+            <article class="list-item">
+              <div class="list-item-body">
+                <h3>{{ notification.title }}</h3>
+                <p>{{ notification.body }}</p>
+                <p class="muted">{{ notification.created_at|date:"M d, Y H:i" }}</p>
+              </div>
+              {% if notification.is_read %}
+                <span class="status-pill status-confirmed">Read</span>
+              {% else %}
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="mark_read">
+                  <input type="hidden" name="notification_id" value="{{ notification.pk }}">
+                  <button class="button button-ghost" type="submit">Mark read</button>
+                </form>
+              {% endif %}
+            </article>
+          {% empty %}
+            <p class="empty-state">No notifications yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+      <aside class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Preferences</p><h2>Stay informed</h2></div></div>
+        <p>Notifications cover appointment changes, prescriptions, invoices and clinical records.</p>
+        <a class="button button-primary" href="{% url 'appointment_list' %}">Review appointments</a>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

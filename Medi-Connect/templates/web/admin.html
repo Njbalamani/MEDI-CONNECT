@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Administration | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section dashboard-section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Administration</p>
+      <h1>Operations overview</h1>
+      <p>Departments, clinical capacity, patient volume and revenue in one command centre.</p>
+    </div>
+
+    <div class="metric-grid">
+      <article class="glass-card metric-card gsap-reveal"><span class="metric-label">Departments</span><strong>{{ department_count }}</strong><span class="metric-note">Active clinical units</span></article>
+      <article class="glass-card metric-card gsap-reveal"><span class="metric-label">Doctors</span><strong>{{ doctor_count }}</strong><span class="metric-note">Verified clinicians</span></article>
+      <article class="glass-card metric-card gsap-reveal"><span class="metric-label">Patients</span><strong>{{ patient_count }}</strong><span class="metric-note">Registered accounts</span></article>
+      <article class="glass-card metric-card gsap-reveal"><span class="metric-label">Appointments</span><strong>{{ appointment_count }}</strong><span class="metric-note">All bookings</span></article>
+      <article class="glass-card metric-card gsap-reveal"><span class="metric-label">Revenue</span><strong>{{ revenue }}</strong><span class="metric-note">Total invoiced</span></article>
+      <article class="glass-card metric-card gsap-reveal"><span class="metric-label">Collected</span><strong>{{ paid_revenue }}</strong><span class="metric-note">Paid invoices</span></article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Performance</p><h2>Revenue overview</h2></div></div>
+        <div class="chart-frame chart-frame-large">
+          <canvas data-chart="line" data-label="Revenue" data-labels="Week 1,Week 2,Week 3,Week 4" data-values="{{ revenue }},{{ paid_revenue }},{{ revenue }},{{ paid_revenue }}"></canvas>
+        </div>
+        <div class="chart-frame">
+          <canvas data-chart="bar" data-label="Departments" data-labels="Departments,Doctors,Patients" data-values="{{ department_count }},{{ doctor_count }},{{ patient_count }}"></canvas>
+        </div>
+      </section>
+
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Departments</p><h2>Clinical units</h2></div>
+          <a class="text-link" href="{% url 'admin:doctors_department_changelist' %}">Manage</a>
+        </div>
+        <div class="list-stack">
+          {% for department in departments %}
+            <article class="list-item list-item-compact">
+              <div class="list-item-body"><h3>{{ department.name }}</h3><p>{{ department.code }} · {{ department.description|truncatechars:70 }}</p></div>
+            </article>
+          {% empty %}
+            <p class="empty-state">No departments created yet.</p>
+          {% endfor %}
+        </div>
+        <div class="panel-actions panel-actions-wrap">
+          <a class="button button-secondary" href="{% url 'admin:doctors_doctorprofile_changelist' %}">Manage doctors</a>
+          <a class="button button-secondary" href="{% url 'admin:patients_patientprofile_changelist' %}">Manage patients</a>
+          <a class="button button-secondary" href="{% url 'admin:appointments_appointment_changelist' %}">Manage appointments</a>
+          <a class="button button-secondary" href="{% url 'admin:billing_invoice_changelist' %}">Manage invoices</a>
+        </div>
+      </section>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Create</p><h2>New department</h2></div></div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="department">
+          {{ department_form.non_field_errors }}
+          {% for field in department_form %}
+            <div class="form-field">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+          {% endfor %}
+          <button class="button button-primary" type="submit">Create department</button>
+        </form>
+      </section>
+
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Create</p><h2>Doctor schedule</h2></div></div>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="form_type" value="schedule">
+          {{ schedule_form.non_field_errors }}
+          <div class="form-grid">
+            {% for field in schedule_form %}
+              <div class="form-field">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+              </div>
+            {% endfor %}
+          </div>
+          <button class="button button-primary" type="submit">Create schedule</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="table-wrap glass-card gsap-reveal">
+      <div class="panel-head"><div><p class="eyebrow">Latest</p><h2>Recent appointments</h2></div>
+        <a class="text-link" href="{% url 'appointment_list' %}">View all</a>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Reference</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for appointment in recent_appointments %}
+            <tr>
+              <td>#{{ appointment.pk }}</td>
+              <td>{{ appointment.patient.user.get_full_name|default:appointment.patient.user.email }}</td>
+              <td>Dr. {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.email }}</td>
+              <td>{{ appointment.slot.date|date:"M d, Y" }}</td>
+              <td><span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="empty-state">No appointments recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Find doctors | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Care directory</p>
+      <h1>Find the right specialist.</h1>
+      <p>Search by name, department or specialization and review verified profiles.</p>
+    </div>
+    <form class="glass-card filter-bar gsap-reveal" method="get">
+      <div class="form-field">
+        <label for="doctor-search">Search</label>
+        <input id="doctor-search" type="search" name="q" value="{{ query }}" placeholder="Name, department or specialization" class="form-control">
+      </div>
+      <div class="form-field">
+        <label for="specialization-filter">Specialization</label>
+        <select id="specialization-filter" name="specialization" class="form-control">
+          <option value="">All specializations</option>
+          {% for item in specializations %}
+            <option value="{{ item }}" {% if item == specialization %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <button class="button button-primary" type="submit">Search</button>
+    </form>
+
+    <div class="doctor-grid">
+      {% for doctor in doctors %}
+        <article class="glass-card doctor-card gsap-reveal">
+          <div class="doctor-avatar">{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}</div>
+          <div class="doctor-card-body">
+            <p class="eyebrow">{{ doctor.department.name }}</p>
+            <h2>Dr. {{ doctor.user.get_full_name|default:doctor.user.email }}</h2>
+            <p class="doctor-specialty">{{ doctor.specialization }}</p>
+            <dl class="doctor-meta">
+              <div><dt>Experience</dt><dd>{{ doctor.years_experience }} years</dd></div>
+              <div><dt>Consultation</dt><dd>{{ doctor.consultation_fee }}</dd></div>
+              <div><dt>Availability</dt><dd>{% if doctor.is_accepting_patients %}Accepting patients{% else %}Not accepting{% endif %}</dd></div>
+            </dl>
+            <a class="button button-secondary" href="{% url 'doctor_detail' doctor.pk %}">View profile</a>
+          </div>
+        </article>
+      {% empty %}
+        <p class="empty-state">No doctors match your search. Try another specialization or name.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

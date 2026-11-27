@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Invoices | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Billing centre</p>
+      <h1>Invoices</h1>
+      <p>Consultation charges, payment status and receipt downloads in one clear ledger.</p>
+    </div>
+    <div class="table-wrap glass-card gsap-reveal">
+      <table class="data-table">
+        <thead><tr><th>Invoice</th><th>Patient</th><th>Issued</th><th>Due</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for invoice in invoices %}
+            <tr>
+              <td><strong>{{ invoice.invoice_number }}</strong><span class="table-subtext">{{ invoice.notes|default:"Consultation invoice" }}</span></td>
+              <td>{{ invoice.patient.user.get_full_name|default:invoice.patient.user.email }}</td>
+              <td>{{ invoice.issue_date|date:"M d, Y" }}</td>
+              <td>{{ invoice.due_date|date:"M d, Y" }}</td>
+              <td>{{ invoice.total_amount }}</td>
+              <td><span class="status-pill status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></td>
+              <td class="table-actions">
+                <a class="text-link" href="{% url 'invoice_detail' invoice.pk %}">Detail</a>
+                {% if invoice.status != "paid" %}<a class="text-link" href="{% url 'invoice_pay' invoice.pk %}">Pay</a>{% endif %}
+                <a class="text-link" href="{% url 'invoice_receipt' invoice.pk %}">Receipt</a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="7" class="empty-state">No invoices are available.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

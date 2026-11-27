@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Premium healthcare, connected | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="shell hero-grid">
+    <div class="hero-copy gsap-reveal">
+      <p class="eyebrow">Private care. Refined experience.</p>
+      <h1>Healthcare that moves at the speed of your life.</h1>
+      <p class="hero-lede">Book trusted specialists, keep every record in one secure place and manage prescriptions and billing with calm precision.</p>
+      <div class="hero-actions">
+        <a class="button button-primary" href="{% url 'register_patient' %}">Create patient account</a>
+        <a class="button button-secondary" href="{% url 'doctor_list' %}">Explore specialists</a>
+      </div>
+      <div class="hero-trust">
+        <span>Verified clinicians</span>
+        <span>Encrypted records</span>
+        <span>24/7 digital access</span>
+      </div>
+    </div>
+    <div class="hero-visual gsap-reveal" aria-label="Clinical dashboard preview">
+      <div class="visual-card visual-card-main">
+        <div class="visual-card-head">
+          <span class="visual-dot"></span>
+          <span>Today's care</span>
+        </div>
+        <div class="visual-row">
+          <span>Cardiology consultation</span>
+          <strong>09:30</strong>
+        </div>
+        <div class="visual-row">
+          <span>Dermatology follow-up</span>
+          <strong>14:00</strong>
+        </div>
+        <div class="visual-graph" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="visual-card visual-card-float">
+        <span class="visual-label">Care quality</span>
+        <strong>98.6%</strong>
+        <span>Patient satisfaction</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section stats-section">
+  <div class="shell stats-grid">
+    <article class="stat gsap-reveal"><strong>{{ doctor_count }}</strong><span>Specialist doctors</span></article>
+    <article class="stat gsap-reveal"><strong>{{ patient_count }}</strong><span>Connected patients</span></article>
+    <article class="stat gsap-reveal"><strong>{{ appointment_count }}</strong><span>Appointments managed</span></article>
+    <article class="stat gsap-reveal"><strong>{{ department_count }}</strong><span>Clinical departments</span></article>
+  </div>
+</section>
+
+<section class="section">
+  <div class="shell">
+    <div class="section-heading gsap-reveal">
+      <p class="eyebrow">One platform</p>
+      <h2>Every part of your care, considered.</h2>
+      <p>From first consultation to final receipt, MediConnect keeps the experience clear and connected.</p>
+    </div>
+    <div class="card-grid">
+      <article class="glass-card service-card gsap-reveal">
+        <span class="service-index">01</span>
+        <h3>Specialist booking</h3>
+        <p>Review live availability and reserve a time that respects your schedule.</p>
+        <a href="{% url 'doctor_list' %}">Find a specialist</a>
+      </article>
+      <article class="glass-card service-card gsap-reveal">
+        <span class="service-index">02</span>
+        <h3>Secure records</h3>
+        <p>Clinical documents remain organised, auditable and accessible to the right people.</p>
+        <a href="{% url 'medical_records' %}">View records</a>
+      </article>
+      <article class="glass-card service-card gsap-reveal">
+        <span class="service-index">03</span>
+        <h3>Prescriptions</h3>
+        <p>Receive digital prescriptions and download signed PDF copies whenever needed.</p>
+        <a href="{% url 'prescription_list' %}">Open prescriptions</a>
+      </article>
+      <article class="glass-card service-card gsap-reveal">
+        <span class="service-index">04</span>
+        <h3>Transparent billing</h3>
+        <p>Track invoices, complete payments and export receipts without paperwork.</p>
+        <a href="{% url 'invoice_list' %}">Review invoices</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section cta-section">
+  <div class="shell cta-panel gsap-reveal">
+    <div>
+      <p class="eyebrow">Ready when you are</p>
+      <h2>A higher standard of connected care.</h2>
+      <p>Join MediConnect and bring appointments, records and billing into one refined workspace.</p>
+    </div>
+    <div class="cta-actions">
+      <a class="button button-primary" href="{% url 'register_patient' %}">Get started</a>
+      <a class="button button-ghost" href="{% url 'login_view' %}">Sign in</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

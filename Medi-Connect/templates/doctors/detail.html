@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Dr. {{ doctor.user.get_full_name|default:doctor.user.email }} | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="doctor-profile-grid">
+      <section class="glass-card profile-hero gsap-reveal">
+        <div class="profile-avatar">{{ doctor.user.first_name|first }}{{ doctor.user.last_name|first }}</div>
+        <div>
+          <p class="eyebrow">{{ doctor.department.name }}</p>
+          <h1>Dr. {{ doctor.user.get_full_name|default:doctor.user.email }}</h1>
+          <p class="profile-specialty">{{ doctor.specialization }}</p>
+          <p>{{ doctor.bio|default:"This clinician has not added a biography yet." }}</p>
+          <div class="profile-badges">
+            <span>{{ doctor.doctor_id }}</span>
+            <span>{{ doctor.years_experience }} years experience</span>
+            <span>License {{ doctor.license_number }}</span>
+          </div>
+        </div>
+        <div class="profile-booking">
+          <span class="metric-label">Consultation fee</span>
+          <strong>{{ doctor.consultation_fee }}</strong>
+          {% if doctor.is_accepting_patients %}
+            <a class="button button-primary button-full" href="{% url 'appointment_book' doctor.pk %}">Book appointment</a>
+          {% else %}
+            <button class="button button-muted button-full" type="button" disabled>Not accepting patients</button>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Availability</p>
+            <h2>Next open slots</h2>
+          </div>
+          <a class="text-link" href="{% url 'appointment_book' doctor.pk %}">Full calendar</a>
+        </div>
+        <div class="slot-grid">
+          {% for slot in slots %}
+            <a class="slot-chip" href="{% url 'appointment_book' doctor.pk %}?date_from={{ slot.date|date:'Y-m-d' }}">
+              <strong>{{ slot.date|date:"M d" }}</strong>
+              <span>{{ slot.start_time|time:"H:i" }}</span>
+            </a>
+          {% empty %}
+            <p class="empty-state">No open slots in the current booking window.</p>
+          {% endfor %}
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+{% endblock %}

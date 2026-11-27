@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Book appointment | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block head %}
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js" crossorigin></script>
+{% endblock %}
+{% block content %}
+<section class="section booking-section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Appointment booking</p>
+      <h1>{% if doctor %}Book with Dr. {{ doctor.user.get_full_name|default:doctor.user.email }}{% else %}Choose your specialist{% endif %}</h1>
+      <p>Availability is loaded directly from the live appointment service.</p>
+    </div>
+    {% if not doctor %}
+      <div class="glass-card filter-bar gsap-reveal">
+        <div class="form-field">
+          <label for="booking-doctor">Doctor</label>
+          <select id="booking-doctor" class="form-control" data-doctor-select>
+            <option value="">Select a doctor</option>
+            {% for item in doctors %}
+              <option value="{{ item.pk }}">Dr. {{ item.user.get_full_name|default:item.user.email }} · {{ item.specialization }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    {% endif %}
+    <div id="booking-root" class="booking-root" data-doctor-id="{{ doctor_id }}" data-default-date="{{ request.GET.date_from|default:'' }}"></div>
+    <noscript>JavaScript is required to load live appointment availability.</noscript>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+  <script type="text/babel" data-presets="env,react" src="{% static 'js/booking.js' %}"></script>
+{% endblock %}

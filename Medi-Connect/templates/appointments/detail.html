@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Appointment detail | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Appointment #{{ appointment.pk }}</p>
+      <h1>{{ appointment.doctor.specialization }} consultation</h1>
+      <p><span class="status-pill status-{{ appointment.status }}">{{ appointment.get_status_display }}</span></p>
+    </div>
+    <div class="dashboard-grid">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Details</p><h2>Consultation summary</h2></div>
+          <a class="button button-secondary" href="{% url 'appointment_ics' appointment.pk %}">Download calendar</a>
+        </div>
+        <dl class="detail-grid">
+          <div><dt>Date</dt><dd>{{ appointment.slot.date|date:"l, F d, Y" }}</dd></div>
+          <div><dt>Time</dt><dd>{{ appointment.slot.start_time|time:"H:i" }} - {{ appointment.slot.end_time|time:"H:i" }}</dd></div>
+          <div><dt>Doctor</dt><dd>Dr. {{ appointment.doctor.user.get_full_name|default:appointment.doctor.user.email }}</dd></div>
+          <div><dt>Department</dt><dd>{{ appointment.doctor.department.name }}</dd></div>
+          <div><dt>Patient</dt><dd>{{ appointment.patient.user.get_full_name|default:appointment.patient.user.email }}</dd></div>
+          <div><dt>Created</dt><dd>{{ appointment.created_at|date:"M d, Y H:i" }}</dd></div>
+          <div class="detail-grid-wide"><dt>Reason</dt><dd>{{ appointment.reason }}</dd></div>
+          <div class="detail-grid-wide"><dt>Notes</dt><dd>{{ appointment.notes|default:"No additional notes." }}</dd></div>
+        </dl>
+        {% if can_manage and appointment.status != "cancelled" and appointment.status != "completed" %}
+          <form method="post" class="action-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="cancel">
+            <div class="form-field">
+              <label for="cancel-reason">Cancellation reason</label>
+              <input id="cancel-reason" class="form-control" type="text" name="reason" maxlength="200">
+            </div>
+            <button class="button button-danger" type="submit">Cancel appointment</button>
+          </form>
+        {% endif %}
+        {% if can_manage and appointment.status != "cancelled" and appointment.status != "completed" %}
+          <form method="post" class="action-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="reschedule">
+            <div class="form-field">
+              <label for="reschedule-slot">Choose a new slot</label>
+              <select id="reschedule-slot" class="form-control" name="slot_id" required>
+                <option value="">Select an available slot</option>
+                {% for slot in slots %}
+                  <option value="{{ slot.pk }}">{{ slot.date|date:"M d, Y" }} · {{ slot.start_time|time:"H:i" }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button class="button button-primary" type="submit">Reschedule</button>
+          </form>
+        {% endif %}
+      </section>
+      <aside class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Next steps</p><h2>Manage your visit</h2></div></div>
+        <div class="list-stack">
+          <a class="list-item list-item-link" href="{% url 'prescription_list' %}"><div class="list-item-body"><h3>Prescriptions</h3><p>Review documents linked to your care.</p></div></a>
+          <a class="list-item list-item-link" href="{% url 'invoice_list' %}"><div class="list-item-body"><h3>Billing</h3><p>Check invoices for this consultation.</p></div></a>
+          <a class="list-item list-item-link" href="{% url 'medical_records' %}"><div class="list-item-body"><h3>Records</h3><p>Upload or view related documents.</p></div></a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

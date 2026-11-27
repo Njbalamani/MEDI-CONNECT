@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign in | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section auth-section">
+  <div class="shell auth-grid">
+    <div class="auth-intro gsap-reveal">
+      <p class="eyebrow">Welcome back</p>
+      <h1>Your care, continuing.</h1>
+      <p>Sign in to manage appointments, prescriptions, records and billing in one secure place.</p>
+      <div class="auth-benefits">
+        <span>Live appointment status</span>
+        <span>Clinical document access</span>
+        <span>Encrypted by design</span>
+      </div>
+    </div>
+    <div class="glass-card auth-card gsap-reveal">
+      <h2>Sign in</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_url }}">
+        {{ form.non_field_errors }}
+        {% for field in form %}
+          <div class="form-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+          </div>
+        {% endfor %}
+        <button class="button button-primary button-full" type="submit">Sign in</button>
+      </form>
+      <p class="auth-links">
+        New patient? <a href="{% url 'register_patient' %}">Register</a>
+        <span> | </span>
+        Clinician? <a href="{% url 'register_doctor' %}">Join</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

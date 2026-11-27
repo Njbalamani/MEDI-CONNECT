@@ -1,0 +1,35 @@
+from django.urls import path
+
+from apps.web import views
+
+urlpatterns = [
+    path("", views.landing, name="landing"),
+    path("health/", views.health, name="health"),
+    path("accounts/login/", views.login_view, name="login_view"),
+    path("accounts/register/patient/", views.register_patient, name="register_patient"),
+    path("accounts/register/doctor/", views.register_doctor, name="register_doctor"),
+    path("accounts/logout/", views.logout_view, name="logout_view"),
+    path("dashboard/", views.dashboard, name="dashboard"),
+    path("dashboard/patient/", views.patient_dashboard, name="patient_dashboard"),
+    path("dashboard/doctor/", views.doctor_dashboard, name="doctor_dashboard"),
+    path("dashboard/admin/", views.admin_dashboard, name="admin_dashboard"),
+    path("doctors/", views.doctor_list, name="doctor_list"),
+    path("doctors/<int:doctor_id>/", views.doctor_detail, name="doctor_detail"),
+    path("doctors/<int:doctor_id>/schedule/", views.doctor_schedule, name="doctor_schedule"),
+    path("dashboard/doctor/schedule/", views.doctor_schedule, name="doctor_schedule"),
+    path("appointments/book/", views.appointment_book, name="appointment_book"),
+    path("appointments/book/<int:doctor_id>/", views.appointment_book, name="appointment_book"),
+    path("appointments/", views.appointment_list, name="appointment_list"),
+    path("appointments/<int:appointment_id>/", views.appointment_detail, name="appointment_detail"),
+    path("appointments/<int:appointment_id>/calendar.ics", views.appointment_ics, name="appointment_ics"),
+    path("prescriptions/", views.prescription_list, name="prescription_list"),
+    path("prescriptions/<int:prescription_id>/", views.prescription_detail, name="prescription_detail"),
+    path("prescriptions/<int:prescription_id>/pdf/", views.prescription_pdf, name="prescription_pdf"),
+    path("billing/invoices/", views.invoice_list, name="invoice_list"),
+    path("billing/invoices/<int:invoice_id>/", views.invoice_detail, name="invoice_detail"),
+    path("billing/invoices/<int:invoice_id>/pay/", views.invoice_pay, name="invoice_pay"),
+    path("billing/invoices/<int:invoice_id>/receipt/", views.invoice_receipt, name="invoice_receipt"),
+    path("records/", views.medical_records, name="medical_records"),
+    path("assistant/", views.ai_assistant, name="ai_assistant"),
+    path("notifications/", views.notification_list, name="notification_list"),
+]

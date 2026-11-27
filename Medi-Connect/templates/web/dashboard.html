@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Workspace</p>
+      <h1>Choose your dashboard</h1>
+      <p>Your account does not have a recognised role. Select a workspace below or contact administration.</p>
+    </div>
+    <div class="card-grid card-grid-three">
+      <a class="glass-card dashboard-card gsap-reveal" href="{% url 'patient_dashboard' %}">
+        <h2>Patient</h2>
+        <p>Appointments, prescriptions, invoices and records.</p>
+      </a>
+      <a class="glass-card dashboard-card gsap-reveal" href="{% url 'doctor_dashboard' %}">
+        <h2>Doctor</h2>
+        <p>Schedule, consultations and clinical documents.</p>
+      </a>
+      <a class="glass-card dashboard-card gsap-reveal" href="{% url 'admin_dashboard' %}">
+        <h2>Administration</h2>
+        <p>Departments, staff oversight and revenue.</p>
+      </a>
+    </div>
+  </div>
+</section>
+{% endblock %}

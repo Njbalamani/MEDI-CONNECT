@@ -1,0 +1,103 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <meta name="description" content="MediConnect premium healthcare platform for appointments, records, prescriptions and billing.">
+  <title>{% block title %}{{ platform_name|default:"MediConnect" }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell nav-shell">
+      <a class="brand" href="{% url 'landing' %}" aria-label="MediConnect home">
+        <span class="brand-mark">MC</span>
+        <span class="brand-text">{{ platform_name|default:"MediConnect" }}</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        <span></span><span></span><span></span>
+        <span class="sr-only">Toggle navigation</span>
+      </button>
+      <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation">
+        {% if request.user.is_authenticated %}
+          <a href="{% url 'dashboard' %}">Dashboard</a>
+          {% if request.user.role == "patient" %}
+            <a href="{% url 'doctor_list' %}">Find care</a>
+            <a href="{% url 'appointment_book' %}">Book</a>
+            <a href="{% url 'appointment_list' %}">Appointments</a>
+            <a href="{% url 'prescription_list' %}">Prescriptions</a>
+            <a href="{% url 'invoice_list' %}">Invoices</a>
+            <a href="{% url 'medical_records' %}">Records</a>
+          {% elif request.user.role == "doctor" %}
+            <a href="{% url 'doctor_schedule' %}">Schedule</a>
+            <a href="{% url 'appointment_list' %}">Appointments</a>
+            <a href="{% url 'prescription_list' %}">Prescriptions</a>
+            <a href="{% url 'medical_records' %}">Records</a>
+          {% else %}
+            <a href="{% url 'doctor_list' %}">Doctors</a>
+            <a href="{% url 'appointment_list' %}">Appointments</a>
+            <a href="{% url 'invoice_list' %}">Billing</a>
+            <a href="{% url 'medical_records' %}">Records</a>
+          {% endif %}
+          <a href="{% url 'ai_assistant' %}">Assistant</a>
+          <a href="{% url 'notification_list' %}">Notifications</a>
+          <form method="post" action="{% url 'logout_view' %}" class="nav-logout">
+            {% csrf_token %}
+            <button type="submit" class="nav-logout-button">Sign out</button>
+          </form>
+        {% else %}
+          <a href="{% url 'landing' %}">Home</a>
+          <a href="{% url 'login_view' %}">Sign in</a>
+          <a class="nav-cta" href="{% url 'register_patient' %}">Register</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  {% if messages %}
+    <div class="shell message-stack" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="message message-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+  <main id="main-content" class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <div class="shell footer-grid">
+      <div>
+        <a class="brand brand-footer" href="{% url 'landing' %}">
+          <span class="brand-mark">MC</span>
+          <span class="brand-text">{{ platform_name|default:"MediConnect" }}</span>
+        </a>
+        <p>{{ hospital_name|default:"MediConnect General Hospital" }}</p>
+      </div>
+      <div>
+        <h2 class="footer-heading">Care</h2>
+        <a href="{% url 'doctor_list' %}">Find a doctor</a>
+        <a href="{% url 'appointment_book' %}">Book appointment</a>
+      </div>
+      <div>
+        <h2 class="footer-heading">Account</h2>
+        <a href="{% url 'login_view' %}">Sign in</a>
+        <a href="{% url 'register_doctor' %}">Join as a doctor</a>
+      </div>
+      <div>
+        <h2 class="footer-heading">Trust</h2>
+        <p>Encrypted records. Transparent billing. Human oversight for every clinical decision.</p>
+      </div>
+    </div>
+    <div class="shell footer-bottom">
+      <span>&copy; {% now "Y" %} {{ platform_name|default:"MediConnect" }}</span>
+      <span><a href="{% url 'swagger-ui' %}">API docs</a> &middot; Premium healthcare infrastructure</span>
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

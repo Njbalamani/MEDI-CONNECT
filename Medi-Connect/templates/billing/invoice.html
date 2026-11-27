@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Invoice {{ invoice.invoice_number }} | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="shell">
+    <div class="page-heading gsap-reveal">
+      <p class="eyebrow">Invoice {{ invoice.invoice_number }}</p>
+      <h1>Payment overview</h1>
+      <p><span class="status-pill status-{{ invoice.status }}">{{ invoice.get_status_display }}</span></p>
+    </div>
+    <div class="dashboard-grid">
+      <section class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">Charges</p><h2>Invoice summary</h2></div>
+          <a class="button button-secondary" href="{% url 'invoice_receipt' invoice.pk %}">Download receipt</a>
+        </div>
+        <dl class="detail-grid">
+          <div><dt>Patient</dt><dd>{{ invoice.patient.user.get_full_name|default:invoice.patient.user.email }}</dd></div>
+          <div><dt>Appointment</dt><dd>{% if invoice.appointment %}#{{ invoice.appointment.pk }} · {{ invoice.appointment.slot.date|date:"M d, Y" }}{% else %}Not linked{% endif %}</dd></div>
+          <div><dt>Issue date</dt><dd>{{ invoice.issue_date|date:"M d, Y" }}</dd></div>
+          <div><dt>Due date</dt><dd>{{ invoice.due_date|date:"M d, Y" }}</dd></div>
+          <div><dt>Consultation fee</dt><dd>{{ invoice.consultation_fee }}</dd></div>
+          <div><dt>Tax</dt><dd>{{ invoice.tax_amount }}</dd></div>
+          <div><dt>Discount</dt><dd>{{ invoice.discount_amount }}</dd></div>
+          <div><dt>Total</dt><dd><strong>{{ invoice.total_amount }}</strong></dd></div>
+          <div class="detail-grid-wide"><dt>Notes</dt><dd>{{ invoice.notes|default:"No notes recorded." }}</dd></div>
+        </dl>
+        {% if invoice.status != "paid" %}
+          <form method="post" action="{% url 'invoice_pay' invoice.pk %}" class="action-form">
+            {% csrf_token %}
+            <button class="button button-primary" type="submit">Pay securely</button>
+          </form>
+        {% endif %}
+        {% if payment_order %}
+          <div class="glass-card payment-order" role="status">
+            <h3>Payment order created</h3>
+            <p>Order reference: <strong>{{ payment_order.order_id }}</strong></p>
+            <p>Amount: {{ payment_order.amount }} {{ payment_order.currency }}</p>
+            {% if payment_order.test_mode %}<p class="muted">Test mode is active.</p>{% endif %}
+          </div>
+        {% endif %}
+      </section>
+      <aside class="glass-card panel gsap-reveal">
+        <div class="panel-head"><div><p class="eyebrow">History</p><h2>Payment attempts</h2></div></div>
+        <div class="list-stack">
+          {% for payment in payments %}
+            <article class="list-item list-item-compact">
+              <div class="list-item-body">
+                <h3>{{ payment.get_status_display }}</h3>
+                <p>{{ payment.amount }} · {{ payment.method|default:"Not specified" }}</p>
+                <p>{{ payment.created_at|date:"M d, Y H:i" }}</p>
+              </div>
+            </article>
+          {% empty %}
+            <p class="empty-state">No payment attempts recorded.</p>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

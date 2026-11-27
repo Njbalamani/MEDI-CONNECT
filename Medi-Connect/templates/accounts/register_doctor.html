@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Doctor registration | {{ platform_name|default:"MediConnect" }}{% endblock %}
+{% block content %}
+<section class="section auth-section">
+  <div class="shell auth-grid auth-grid-wide">
+    <div class="auth-intro gsap-reveal">
+      <p class="eyebrow">Clinical network</p>
+      <h1>Practice with clarity.</h1>
+      <p>Join the network to manage your schedule, consultations, prescriptions and patient records.</p>
+      <div class="auth-benefits">
+        <span>Automated slot management</span>
+        <span>Prescription tools</span>
+        <span>Auditable clinical records</span>
+      </div>
+    </div>
+    <div class="glass-card auth-card auth-card-wide gsap-reveal">
+      <h2>Create doctor account</h2>
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.non_field_errors }}
+        <div class="form-grid">
+          {% for field in form %}
+            <div class="form-field {% if field.name == 'bio' or field.name == 'address' %}form-field-wide{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </div>
+          {% endfor %}
+        </div>
+        <button class="button button-primary button-full" type="submit">Create doctor account</button>
+      </form>
+      <p class="auth-links">Already registered? <a href="{% url 'login_view' %}">Sign in</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}
